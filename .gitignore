@@ -1,12 +1,26 @@
-# C++ executables and GitHub Actions output
+# C++ executables and build output
 /calc
 /calc-tests
-/build/ci/
+/build/
+/dist/
 
 # Java compiler output
 /client-java/out/
 /server-java/out/
+/build/classes/
 
 # .NET SDK output
 /client-csharp/bin/
 /client-csharp/obj/
+
+# Python cache
+__pycache__/
+*.pyc
+/tools-python/__pycache__/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
