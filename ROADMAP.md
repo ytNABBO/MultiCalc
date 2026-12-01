@@ -16,7 +16,7 @@ MultiCalc is a modular, concurrent calculator that brings together the languages
 
 - [x] Set up the public repository and its component directories.
 - [x] Document the project goal, architecture, setup, and roadmap. Ignore generated files from the documented build commands.
-- [ ] Set up a GitHub Project board with To Do, In Progress, and Done.
+- [x] Set up a GitHub Project board with To Do, In Progress, and Done. All 24 completed roadmap issues are in Done. [MultiCalc project (private)](https://github.com/users/ytNABBO/projects/1)
 - [x] Track roadmap tasks in GitHub Issues. Completed issues link to the commits that implemented each task.
 
 The release history uses `main`. The initial plan proposed a `dev` branch and feature branches. [Commit history](https://github.com/ytNABBO/MultiCalc/commits/main/) · [All issues](https://github.com/ytNABBO/MultiCalc/issues?q=is%3Aissue)
