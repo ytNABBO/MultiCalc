@@ -52,8 +52,8 @@ The release history uses `main`. The initial plan proposed a `dev` branch and fe
 ### Hardening, CI, and exam
 
 - [x] Build C++, Java, and C# in GitHub Actions and run the C++ and Python regression checks. [CI workflow](.github/workflows/ci.yml) · [Issue #20](https://github.com/ytNABBO/MultiCalc/issues/20)
-- [x] Enforce input size and calculation rate limits, and describe the trust boundaries. [Threat model](docs/threat-model.md)
-- [x] Finish the architecture diagram, protocol specification, and setup guide.
+- [x] Enforce input size and calculation rate limits, and describe the trust boundaries. [Threat model](docs/threat-model.md) · [Issue #21](https://github.com/ytNABBO/MultiCalc/issues/21)
+- [x] Finish the architecture diagram, protocol specification, and setup guide. [Issue #22](https://github.com/ytNABBO/MultiCalc/issues/22)
 - [x] Tag `v1.0.0`.
 - [x] Prepare the oral-exam report from the project docs, release history, measured results, and live demo.
 
