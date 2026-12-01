@@ -47,11 +47,11 @@ The release history uses `main`. The initial plan proposed a `dev` branch and fe
 - [x] Add a PHP JSON API that forwards calculations to the Java TCP server. [Issue #16](https://github.com/ytNABBO/MultiCalc/issues/16)
 - [x] Build a PHP dashboard for shared history, daily activity, common expressions, and error rate. [Issue #17](https://github.com/ytNABBO/MultiCalc/issues/17)
 - [x] Build the responsive browser calculator with `fetch` and local history. [Issue #18](https://github.com/ytNABBO/MultiCalc/issues/18)
-- [x] Tag `v0.3.0`.
+- [x] Tag `v0.3.0`. [Issue #19](https://github.com/ytNABBO/MultiCalc/issues/19)
 
 ### Hardening, CI, and exam
 
-- [x] Build C++, Java, and C# in GitHub Actions and run the C++ and Python regression checks. [CI workflow](.github/workflows/ci.yml)
+- [x] Build C++, Java, and C# in GitHub Actions and run the C++ and Python regression checks. [CI workflow](.github/workflows/ci.yml) · [Issue #20](https://github.com/ytNABBO/MultiCalc/issues/20)
 - [x] Enforce input size and calculation rate limits, and describe the trust boundaries. [Threat model](docs/threat-model.md)
 - [x] Finish the architecture diagram, protocol specification, and setup guide.
 - [x] Tag `v1.0.0`.
