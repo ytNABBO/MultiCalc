@@ -21,3 +21,25 @@ MultiCalc adds a browser calculator and can save shared calculation history in M
 - The PHP dashboard displays shared history, daily activity, common expressions, and the error rate.
 
 A clean archive passed 25 C++ tests and 16 Python regression cases, plus live browser, API, and database checks. [Verification](https://github.com/ytNABBO/MultiCalc/issues/19) · [Changes since v0.2.0](https://github.com/ytNABBO/MultiCalc/compare/v0.2.0...v0.3.0)
+
+## v0.2.0
+
+MultiCalc adds networking and concurrency: a Java TCP server serves the Swing and WPF desktop clients and the Python load tester. [Tag](https://github.com/ytNABBO/MultiCalc/tree/v0.2.0) · [TCP protocol](https://github.com/ytNABBO/MultiCalc/blob/v0.2.0/docs/protocol.md)
+
+- The Java TCP server runs the C++ calculator over a line-based TCP protocol with a thread pool, socket timeouts, and graceful shutdown.
+- Java Swing and C# WPF clients connect to the server over TCP instead of running the engine locally.
+- A Python TCP load tester checks results and measures throughput and latency across clients.
+- The concurrency report documents benchmark results for 1, 10, 50, and 100 clients.
+
+All 25 C++ tests and 16 Python regression cases passed on a clean archive. [Changes since v0.1.0](https://github.com/ytNABBO/MultiCalc/compare/v0.1.0...v0.2.0)
+
+## v0.1.0
+
+MultiCalc starts with a C++ command-line calculator, a Python regression runner, and a Swing interface that runs the engine locally. [Tag](https://github.com/ytNABBO/MultiCalc/tree/v0.1.0)
+
+- The C++ recursive-descent parser handles operator precedence, parentheses, unary minus, decimals, and scientific notation, with clear errors for invalid expressions and division by zero.
+- C++ unit tests cover parsing and arithmetic.
+- A Python CLI regression runner exercises the compiled calculator against a case file.
+- The first Swing client runs the C++ executable directly through `ProcessBuilder`.
+
+All 25 C++ tests and 16 Python regression cases passed on a clean archive.
