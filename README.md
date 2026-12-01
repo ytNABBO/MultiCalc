@@ -12,10 +12,15 @@ The easiest way to get MultiCalc is from the [GitHub Releases page](https://gith
 
 1. Go to the [Releases page](https://github.com/ytNABBO/MultiCalc/releases).
 2. Pick the latest release (`v1.0.0` is the current stable version).
-3. Download the file for your platform (or the source code `.zip` / `.tar.gz`).
-4. Extract it and follow the setup instructions in the release notes.
+3. Download the file for your platform:
+   - **Linux** — `MultiCalc` (C++ calculator) or `.deb` (Java Swing desktop app)
+   - **Mac** — `MultiCalc` (C++ calculator) or `.dmg` (Java Swing desktop app)
+   - **Windows** — `multicalc.exe` (C++ calculator), `.exe` installer (Java Swing), or WPF `.exe` (desktop app)
+4. Extract it and run it. No installation required for the C++ calculator.
 
 If you want to build from source yourself, see the **Quick start** section below.
+
+> **Note:** The C# WPF desktop client is Windows-only. The Java Swing desktop client and C++ calculator work on Linux, Mac, and Windows.
 
 ## What it does
 

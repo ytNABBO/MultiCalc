@@ -1,0 +1,137 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Build ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ---------- Install MinGW on Windows (for g++) ----------
+      - name: Install MinGW (Windows)
+        if: runner.os == 'Windows'
+        uses: egor-tensin/setup-mingw@v1
+
+      # ---------- C++ calculator ----------
+      - name: Build C++ calculator (Linux / Mac)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p dist
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror \
+            core-cpp/main.cpp core-cpp/parser.cpp core-cpp/calculator.cpp \
+            -o dist/multicalc
+          chmod +x dist/multicalc
+
+      - name: Build C++ calculator (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          mkdir -p dist
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror \
+            core-cpp/main.cpp core-cpp/parser.cpp core-cpp/calculator.cpp \
+            -o dist/multicalc.exe
+
+      # ---------- Java Swing client ----------
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build Java Swing JAR
+        run: |
+          mkdir -p build/classes
+          javac --release 17 -Xlint:all -Werror -d build/classes \
+            engine-java/src/multicalc/engine/*.java \
+            client-java/src/multicalc/client/*.java
+          cd build/classes
+          jar cfe ../multicalc-swing.jar multicalc.client.CalculatorApp \
+            -C . multicalc/client multicalc/engine
+          cd ..
+          mv multicalc-swing.jar dist/
+
+      - name: Package Java Swing for Linux (.deb)
+        if: runner.os == 'Linux'
+        run: |
+          jpackage \
+            --input dist \
+            --main-jar multicalc-swing.jar \
+            --main-class multicalc.client.CalculatorApp \
+            --name MultiCalc \
+            --type deb \
+            --dest dist
+
+      - name: Package Java Swing for Mac (.dmg)
+        if: runner.os == 'macOS'
+        run: |
+          jpackage \
+            --input dist \
+            --main-jar multicalc-swing.jar \
+            --main-class multicalc.client.CalculatorApp \
+            --name MultiCalc \
+            --type dmg \
+            --dest dist
+
+      - name: Package Java Swing for Windows (.exe)
+        if: runner.os == 'Windows'
+        run: |
+          jpackage \
+            --input dist \
+            --main-jar multicalc-swing.jar \
+            --main-class multicalc.client.CalculatorApp \
+            --name MultiCalc \
+            --type exe \
+            --dest dist
+
+      # ---------- C# WPF client (Windows only) ----------
+      - name: Set up .NET (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build WPF client (Windows)
+        if: runner.os == 'Windows'
+        run: dotnet publish client-csharp/MultiCalc.Client.csproj -c Release -o dist/wpf-win
+
+      # ---------- Upload artifacts ----------
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: multicalc-${{ runner.os }}
+          path: dist/
+          retention-days: 7
+
+  create-release:
+    name: Create GitHub Release
+    needs: build-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-files/*
+          generate_release_notes: true
+          draft: false
