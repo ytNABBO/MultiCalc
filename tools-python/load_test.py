@@ -2,6 +2,9 @@
 
 Spawns several clients that each send a fixed number of expressions over one
 connection, then reports throughput and latency statistics.
+
+Think of it as a stress test: many pretend-users hammer the server at once
+so we can measure how fast it responds and whether it breaks under load.
 """
 
 import argparse
@@ -48,10 +51,14 @@ def random_calculation(generator):
 
 
 def run_client(options, client_number, start, cancelled):
-    """Run one client session: connect, then send requests_per_client calculations."""
+    """Run one client session: connect, then send requests_per_client calculations.
+
+    Each client waits on the `start` event so all clients begin at the same
+    moment. If `cancelled` is set, the client stops early.
+    """
     report = ClientReport()
     generator = random.Random(options.seed + client_number)
-    start.wait()
+    start.wait()  # Wait for the starting gun.
     if cancelled.is_set():
         return report
 
@@ -81,7 +88,12 @@ def run_client(options, client_number, start, cancelled):
 
 
 def run_load(options):
-    """Run all clients concurrently and return (reports, elapsed_seconds)."""
+    """Run all clients concurrently and return (reports, elapsed_seconds).
+
+    ThreadPoolExecutor runs each client in its own thread, so they all send
+    requests at the same time.
+    """
+    # start lets us release all clients at once; cancelled lets us stop them early on error.
     start = threading.Event()
     cancelled = threading.Event()
     with ThreadPoolExecutor(max_workers=options.clients) as executor:
@@ -91,11 +103,11 @@ def run_load(options):
                 for number in range(options.clients)
             ]
             started_at = time.perf_counter()
-            start.set()
-            reports = [future.result() for future in futures]
+            start.set()  # Release all clients at once.
+            reports = [future.result() for future in futures]  # Wait for all to finish.
         except BaseException:
-            cancelled.set()
-            start.set()
+            cancelled.set()  # Tell all clients to stop.
+            start.set()  # Unblock any waiting clients.
             raise
     return reports, time.perf_counter() - started_at
 

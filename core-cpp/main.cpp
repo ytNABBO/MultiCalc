@@ -13,9 +13,12 @@ namespace {
 // bytes total including the "CALC " prefix and line ending).
 constexpr std::size_t maxExpressionBytes = 4091;
 
-// Prints a finite double using the shortest round-trip representation so the
-// result text preserves formatting such as signed zero (-0) and scientific
-// notation exactly as the engine computed it.
+// Print a finite double using the shortest round-trip representation. This
+// preserves formatting such as signed zero (-0) and scientific notation
+// exactly as the engine computed it.
+//
+// std::to_chars writes the number into a character buffer. end points past
+// the last character written; error tells us if it failed.
 void printResult(double value) {
     char output[64];
     const auto [end, error] = std::to_chars(output, output + sizeof output, value);
@@ -41,6 +44,8 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
+    // std::string_view is a lightweight "view" of the text in argv[1];
+    // it doesn't copy the string.
     const std::string_view expression(argv[1]);
     if (expression.size() > maxExpressionBytes) {
         std::cerr << "Error: Expression exceeds " << maxExpressionBytes << " bytes\n";
