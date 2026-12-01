@@ -17,7 +17,7 @@ MultiCalc is a modular, concurrent calculator that brings together the languages
 - [x] Set up the public repository and its component directories.
 - [x] Document the project goal, architecture, setup, and roadmap. Ignore generated files from the documented build commands.
 - [ ] Set up a GitHub Project board with To Do, In Progress, and Done.
-- [ ] Track roadmap tasks in GitHub Issues. Completed issues link to the commits that implemented each task.
+- [x] Track roadmap tasks in GitHub Issues. Completed issues link to the commits that implemented each task.
 
 The release history uses `main`. The initial plan proposed a `dev` branch and feature branches. [Commit history](https://github.com/ytNABBO/MultiCalc/commits/main/) · [All issues](https://github.com/ytNABBO/MultiCalc/issues?q=is%3Aissue)
 
@@ -54,8 +54,8 @@ The release history uses `main`. The initial plan proposed a `dev` branch and fe
 - [x] Build C++, Java, and C# in GitHub Actions and run the C++ and Python regression checks. [CI workflow](.github/workflows/ci.yml) · [Issue #20](https://github.com/ytNABBO/MultiCalc/issues/20)
 - [x] Enforce input size and calculation rate limits, and describe the trust boundaries. [Threat model](docs/threat-model.md) · [Issue #21](https://github.com/ytNABBO/MultiCalc/issues/21)
 - [x] Finish the architecture diagram, protocol specification, and setup guide. [Issue #22](https://github.com/ytNABBO/MultiCalc/issues/22)
-- [x] Tag `v1.0.0`.
-- [x] Prepare the oral-exam report from the project docs, release history, measured results, and live demo.
+- [x] Tag `v1.0.0`. [Issue #23](https://github.com/ytNABBO/MultiCalc/issues/23)
+- [x] Prepare the oral-exam report from the project docs, release history, measured results, and live demo. [Issue #24](https://github.com/ytNABBO/MultiCalc/issues/24)
 
 ## After v1.0.0
 
