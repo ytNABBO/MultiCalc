@@ -1,38 +1,32 @@
 # Contributing to MultiCalc
 
-Thanks for wanting to contribute! MultiCalc is a learning project that brings together a C++ calculator engine, a Java TCP server, desktop clients, a browser frontend, and Python test tools.
+MultiCalc is a personal school project — a calculator that runs in the terminal, as a desktop app, and in the browser, all using the same C++ calculation engine.
 
 ## How to contribute
 
-1. **Fork the repo** and create a new branch from `main`:
+1. Fork the repo and create a branch:
    ```sh
-   git checkout -b feature/your-feature-name
+   git checkout -b feature/your-feature
    ```
 
-2. **Make your changes** — keep them small and focused.
+2. Make your changes.
 
-3. **Test your changes**:
+3. Test them:
    - C++: `g++ -std=c++17 core-cpp/main.cpp core-cpp/parser.cpp core-cpp/calculator.cpp -o calc && ./calc "2 + 3 * (4 - 1)"`
-   - Run the unit tests: `./calc-tests`
+   - Unit tests: `./calc-tests`
    - Python regressions: `python3 tools-python/regression.py ./calc tools-python/cases.txt`
 
-4. **Commit with a clear message**:
+4. Commit and push:
    ```sh
-   git commit -m "Add feature: short description"
+   git commit -m "Short description of your change"
+   git push origin feature/your-feature
    ```
 
-5. **Push and open a pull request**:
-   ```sh
-   git push origin feature/your-feature-name
-   ```
+5. Open a pull request.
 
 ## Code style
 
-- C++: follow the existing style, compile with `-Wall -Wextra -Wpedantic -Werror`
+- C++: compile cleanly with `-Wall -Wextra -Wpedantic -Werror`
 - Java: `--release 17`, no warnings
 - Python: PEP 8, files must pass `py_compile`
 - Comments: plain English, easy to read for someone learning
-
-## Questions?
-
-Open an issue or start a discussion — we're happy to help.
