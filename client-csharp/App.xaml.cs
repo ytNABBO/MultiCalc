@@ -3,6 +3,8 @@ using System.Windows;
 
 namespace MultiCalc.Client;
 
+// WPF application entry point. Parses optional [host] [port] arguments and
+// opens the calculator window connected to the Java TCP server.
 public partial class App : Application
 {
     private const string DefaultHost = "127.0.0.1";

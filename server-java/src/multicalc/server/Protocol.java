@@ -7,22 +7,30 @@ import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 
+// Parses and writes the MultiCalc TCP protocol:
+//   Request:  CALC <expression>\n
+//   Response: OK <result>\n   or   ERR <message>\n
 final class Protocol {
     private static final int MAX_REQUEST_BYTES = 4096;
     private static final String COMMAND = "CALC ";
 
     private Protocol() {}
 
-    record Request(String expression, String error, boolean closesConnection) {
+    // A parsed client request. expression is set for valid CALC requests;
+    // error is set for malformed ones (exactly one of the two is non-null).
+    record Request(String expression, String error) {
         private static Request calculation(String expression) {
-            return new Request(expression, null, false);
+            return new Request(expression, null);
         }
 
         private static Request invalid(String message) {
-            return new Request(null, message, false);
+            return new Request(null, message);
         }
     }
 
+    // Reads one newline-terminated request from the input stream. Returns
+    // null on end of stream. A request longer than MAX_REQUEST_BYTES is
+    // rejected with "Request too long".
     static Request readRequest(InputStream input) throws IOException {
         byte[] bytes = new byte[MAX_REQUEST_BYTES + 1];
         int length = 0;
@@ -37,7 +45,7 @@ final class Protocol {
 
             // The extra byte can only be the CR of a CRLF terminator.
             if (length == bytes.length || (length == MAX_REQUEST_BYTES && next != '\r')) {
-                return new Request(null, "Request too long", true);
+                return Request.invalid("Request too long");
             }
             bytes[length++] = (byte) next;
         }

@@ -18,6 +18,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import multicalc.engine.CalculatorEngine;
 
+// The Java TCP server. Listens for CALC requests, runs each one through the
+// C++ calculator engine, and replies with OK/ERR over TCP.
+//
+// Architecture:
+//   - A fixed thread pool (8 workers) handles client sessions concurrently.
+//   - A shared token-bucket rate limiter caps total request throughput.
+//   - An optional background writer persists outcomes to MySQL.
+//   - Graceful shutdown finishes in-flight calculations before exiting.
 public final class CalculatorServer implements AutoCloseable {
     private static final int DEFAULT_PORT = 5050;
     private static final int WORKERS = 8;

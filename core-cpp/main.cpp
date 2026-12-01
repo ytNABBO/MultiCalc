@@ -9,8 +9,13 @@
 
 namespace {
 
+// CLI expressions are capped at 4,091 bytes (the TCP server allows 4,096
+// bytes total including the "CALC " prefix and line ending).
 constexpr std::size_t maxExpressionBytes = 4091;
 
+// Prints a finite double using the shortest round-trip representation so the
+// result text preserves formatting such as signed zero (-0) and scientific
+// notation exactly as the engine computed it.
 void printResult(double value) {
     char output[64];
     const auto [end, error] = std::to_chars(output, output + sizeof output, value);
@@ -22,6 +27,14 @@ void printResult(double value) {
 
 }  // namespace
 
+// Entry point for the standalone calculator CLI.
+//
+// Usage: calc "<expression>"
+//
+// Exit codes:
+//   0 - calculation succeeded, result printed to stdout
+//   1 - invalid expression or arithmetic error
+//   2 - incorrect usage (wrong argument count)
 int main(int argc, char* argv[]) {
     if (argc != 2) {
         std::cerr << "Usage: calc \"<expression>\"\n";

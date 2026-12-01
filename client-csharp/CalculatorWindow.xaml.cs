@@ -5,6 +5,8 @@ using System.Windows.Documents;
 
 namespace MultiCalc.Client;
 
+// The WPF calculator window: expression input, keypad, result display, and
+// status text. Calculations run asynchronously so the UI stays responsive.
 public partial class CalculatorWindow : Window
 {
     private readonly TcpCalculatorClient client;

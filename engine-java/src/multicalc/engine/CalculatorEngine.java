@@ -5,6 +5,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 
+// Launches the standalone C++ calculator (`calc`) as a subprocess for each
+// expression, passing the expression as a single command-line argument and
+// reading the `OK <result>` line from stdout.
+//
+// The engine is stateless: every calculation starts a fresh process, so a
+// misbehaving expression cannot corrupt the server. A 5-second timeout
+// guards against a hung calculator.
 public final class CalculatorEngine {
     private static final int TIMEOUT_SECONDS = 5;
 
@@ -14,6 +21,10 @@ public final class CalculatorEngine {
         this.executable = executable.toAbsolutePath();
     }
 
+    // Evaluates one expression through the C++ calculator subprocess.
+    // Returns the raw result text (e.g. "11", "-0", "3.5").
+    // Throws IOException if the process fails, times out, or returns
+    // a non-numeric result.
     public String calculate(String expression) throws IOException, InterruptedException {
         Process process;
         try {

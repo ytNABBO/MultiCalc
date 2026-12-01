@@ -1,3 +1,10 @@
+"""Run regression cases against the compiled calculator CLI.
+
+Each case file line is ``expression;expected``. The runner launches the
+calculator once per case, compares the printed result to the expected value,
+and exits nonzero if any case fails.
+"""
+
 import argparse
 import math
 from pathlib import Path
@@ -5,10 +12,12 @@ import subprocess
 import sys
 
 
+# Seconds to wait for the calculator to finish one case.
 CASE_TIMEOUT = 5
 
 
 def finite_number(text):
+    """Parse ``text`` as a finite float, raising ValueError otherwise."""
     value = float(text)
     if not math.isfinite(value):
         raise ValueError("number must be finite")
@@ -16,6 +25,11 @@ def finite_number(text):
 
 
 def load_cases(path):
+    """Read ``expression;expected`` cases from ``path``.
+
+    Returns a list of ``(line_number, expression, expected_value)`` tuples.
+    Raises ValueError on malformed input or an empty case file.
+    """
     cases = []
     with path.open(encoding="utf-8") as source:
         for number, line in enumerate(source, start=1):
@@ -41,6 +55,7 @@ def load_cases(path):
 
 
 def check_case(calculator, expression, expected):
+    """Run one regression case. Returns None on success, or an error message."""
     try:
         result = subprocess.run(
             [calculator, expression],
@@ -73,7 +88,8 @@ def check_case(calculator, expression, expected):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run regression cases against the calculator CLI.")
+    parser = argparse.ArgumentParser(
+        description="Run regression cases against the calculator CLI.")
     parser.add_argument("calculator", type=Path, help="path to the compiled calculator")
     parser.add_argument("cases", type=Path, help="path to an expression;expected test file")
     args = parser.parse_args()

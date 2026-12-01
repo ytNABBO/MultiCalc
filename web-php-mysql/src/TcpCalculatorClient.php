@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * MultiCalc TCP client for PHP.
+ *
+ * Sends a single ``CALC <expression>\n`` request to the Java TCP server over
+ * a plaintext socket and parses the ``OK <result>`` / ``ERR <message>``
+ * reply. One socket per calculation; no connection pooling.
+ */
+
 declare(strict_types=1);
 
 namespace MultiCalc;
@@ -12,14 +20,23 @@ final class CalculationException extends RuntimeException
 {
 }
 
+/**
+ * Thrown when the server replies ``ERR Rate limit exceeded`` (HTTP 429).
+ */
 final class CalculatorRateLimitException extends RuntimeException
 {
 }
 
+/**
+ * Thrown when the calculator subprocess times out (HTTP 504).
+ */
 final class CalculatorTimeoutException extends RuntimeException
 {
 }
 
+/**
+ * A blocking TCP client for the MultiCalc calculation server.
+ */
 final class TcpCalculatorClient
 {
     private const REQUEST_PREFIX = 'CALC ';
@@ -32,6 +49,14 @@ final class TcpCalculatorClient
     {
     }
 
+    /**
+     * Send one expression to the server and return the result string.
+     *
+     * @throws CalculatorTimeoutException when the server does not respond in time
+     * @throws CalculatorRateLimitException when the shared rate budget is exhausted
+     * @throws CalculationException when the server rejects the expression
+     * @throws RuntimeException on connection or protocol problems
+     */
     public function calculate(string $expression): string
     {
         $request = $this->encodeRequest($expression);
@@ -63,6 +88,12 @@ final class TcpCalculatorClient
         }
     }
 
+    /**
+     * Validate and encode one expression as a ``CALC <expression>\n`` line.
+     *
+     * @throws LengthException when the expression exceeds the request limit
+     * @throws InvalidArgumentException when the expression is blank or invalid
+     */
     private function encodeRequest(string $expression): string
     {
         if (strlen($expression) > self::MAX_LINE_BYTES - strlen(self::REQUEST_PREFIX)) {
@@ -95,6 +126,13 @@ final class TcpCalculatorClient
         }
     }
 
+    /**
+     * Parse an ``OK <result>`` or ``ERR <message>`` line into a result string.
+     *
+     * @throws CalculatorRateLimitException when the message is ``Rate limit exceeded``
+     * @throws CalculationException for other server errors
+     * @throws RuntimeException when the response is malformed
+     */
     private function parseResponse(string $response): string
     {
         if (preg_match('//u', $response) === 1 && preg_match('/[\r\x00]/', $response) === 0) {

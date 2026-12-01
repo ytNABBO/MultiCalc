@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * MultiCalc calculation history dashboard.
+ *
+ * Displays totals, error rate, per-day charts, most frequent expressions,
+ * and a paginated table of recent calculations. Requires
+ * MULTICALC_DASHBOARD_DSN (and read credentials) to connect to MySQL.
+ */
+
 declare(strict_types=1);
 
 use MultiCalc\CalculationHistory;

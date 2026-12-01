@@ -7,9 +7,11 @@ import java.net.Socket;
 import java.util.function.BooleanSupplier;
 import multicalc.engine.CalculatorEngine;
 
+// Handles one TCP client connection: reads CALC requests, runs them through
+// the engine (subject to the shared rate limit), and writes OK/ERR replies.
+// Each session lives on a worker thread from the server's thread pool.
 final class ClientSession implements Runnable {
     private static final int READ_TIMEOUT_MILLIS = 5000;
-    private static final String ENGINE_ERROR_PREFIX = "Error: ";
 
     private final Socket socket;
     private final CalculatorEngine engine;
@@ -38,13 +40,13 @@ final class ClientSession implements Runnable {
             while (!stopping.getAsBoolean()) {
                 var request = Protocol.readRequest(input);
                 if (request == null || stopping.getAsBoolean()) {
+                    // End of stream or server shutdown: end this session.
                     return;
                 }
                 if (request.error() != null) {
+                    // Malformed request: report it and keep the connection open
+                    // so the client can send another request.
                     Protocol.writeError(output, request.error());
-                    if (request.closesConnection()) {
-                        return;
-                    }
                 } else if (rateLimiter.tryAcquire()) {
                     calculate(output, request.expression());
                 } else {
@@ -58,16 +60,15 @@ final class ClientSession implements Runnable {
         }
     }
 
+    // Evaluates one expression, records the outcome (stats + history), and
+    // writes the OK result or ERR message back to the client.
     private void calculate(OutputStream output, String expression) throws IOException, InterruptedException {
         String result;
         try {
             result = engine.calculate(expression);
         } catch (IOException failure) {
             recordOutcome(expression, null);
-            String message = failure.getMessage();
-            Protocol.writeError(output, message != null && message.startsWith(ENGINE_ERROR_PREFIX)
-                    ? message.substring(ENGINE_ERROR_PREFIX.length())
-                    : "Calculation failed");
+            Protocol.writeError(output, failure.getMessage());
             return;
         }
         recordOutcome(expression, result);

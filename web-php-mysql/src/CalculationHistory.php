@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * MultiCalc calculation history reader for the PHP dashboard.
+ *
+ * Connects to MySQL via PDO and provides paginated snapshots of calculation
+ * history: totals, error rate, per-day counts, most frequent expressions,
+ * and a page of recent rows. All reads use a repeatable-read, read-only
+ * transaction for a consistent snapshot.
+ */
+
 declare(strict_types=1);
 
 namespace MultiCalc;
@@ -10,6 +19,12 @@ use PDO;
 use PDOException;
 use Throwable;
 
+/**
+ * Read-only access to the calculations table.
+ *
+ * Instances are created via ``fromEnvironment()`` which reads the DSN and
+ * credentials from environment variables.
+ */
 final class CalculationHistory
 {
     private const PAGE_SIZE = 25;
@@ -18,6 +33,13 @@ final class CalculationHistory
     {
     }
 
+    /**
+     * Create a history reader from environment variables.
+     *
+     * Reads MULTICALC_DASHBOARD_DSN, MULTICALC_DASHBOARD_USER, and
+     * MULTICALC_DASHBOARD_PASSWORD. Returns null when the DSN is unset
+     * (dashboard runs without database history).
+     */
     public static function fromEnvironment(): ?self
     {
         $dsn = getenv('MULTICALC_DASHBOARD_DSN');
@@ -38,6 +60,11 @@ final class CalculationHistory
         ]));
     }
 
+    /**
+     * Return a consistent snapshot of history totals and page ``$requestedPage``.
+     *
+     * @return array{total: int, failed: int, daily: list<array>, top: list<array>, rows: list<array>, page: int, page_count: int}
+     */
     public function snapshot(int $requestedPage): array
     {
         $this->connection->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
@@ -72,6 +99,7 @@ final class CalculationHistory
         }
     }
 
+    // Calculation counts per UTC day for the last 7 days, including zeros.
     private function dailyCounts(): array
     {
         $today = new DateTimeImmutable('today', new DateTimeZone('UTC'));
@@ -97,6 +125,7 @@ final class CalculationHistory
         return $days;
     }
 
+    // The five most frequent expressions across all history.
     private function topExpressions(): array
     {
         // The digest keeps long expressions with the same sorting prefix separate.
@@ -114,6 +143,7 @@ final class CalculationHistory
         );
     }
 
+    // One page (25 rows) of recent calculations, newest first.
     private function historyPage(int $page): array
     {
         $query = $this->connection->prepare(<<<'SQL'

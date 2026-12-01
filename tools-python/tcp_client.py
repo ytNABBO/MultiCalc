@@ -1,3 +1,10 @@
+"""Evaluate one expression over the calculator TCP protocol.
+
+Sends a single ``CALC <expression>`` request to the Java TCP server and
+prints the numeric result. Exit status 0 on success, 1 on a server error,
+2 on a connection or protocol problem.
+"""
+
 import argparse
 import math
 import re
@@ -23,6 +30,7 @@ class ProtocolError(Exception):
 
 
 def _encode_request(expression: str) -> bytes:
+    """Validate and encode a single expression as a TCP request line."""
     if not expression.strip() or any(char in expression for char in "\r\n\0"):
         raise ProtocolError("Invalid expression for a TCP request")
     if len(expression) > MAX_LINE_BYTES - len(REQUEST_PREFIX):
@@ -38,6 +46,7 @@ def _encode_request(expression: str) -> bytes:
 
 
 def _exchange(connection: socket.socket, responses: BinaryIO, request: bytes) -> tuple[str, float]:
+    """Send one request and parse one response on an open connection."""
     connection.sendall(request)
     line = responses.readline(MAX_LINE_BYTES + 2)
     payload = line.rstrip(b"\n")
@@ -70,9 +79,12 @@ def calculate(connection: socket.socket, responses: BinaryIO, expression: str) -
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Evaluate one expression over the calculator TCP protocol.")
-    parser.add_argument("--host", default=DEFAULT_HOST, help="server hostname or IP address (default: %(default)s)")
-    parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="server port (default: %(default)s)")
+    parser = argparse.ArgumentParser(
+        description="Evaluate one expression over the calculator TCP protocol.")
+    parser.add_argument("--host", default=DEFAULT_HOST,
+                        help="server hostname or IP address (default: %(default)s)")
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT,
+                        help="server port (default: %(default)s)")
     parser.add_argument("expression", help="arithmetic expression to evaluate")
     options = parser.parse_args()
     if not 1 <= options.port <= 65535:

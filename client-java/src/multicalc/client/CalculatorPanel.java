@@ -17,6 +17,9 @@ import javax.swing.SwingWorker;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
+// The Swing calculator panel: expression input, keypad, result display, and
+// status line. Each calculation runs on a SwingWorker so the UI stays
+// responsive while waiting for the TCP server.
 final class CalculatorPanel extends JPanel {
     private static final long serialVersionUID = 1L;
 

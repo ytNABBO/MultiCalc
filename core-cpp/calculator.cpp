@@ -8,6 +8,7 @@
 namespace multicalc {
 namespace {
 
+// Applies one binary operation to two operand values.
 double evaluateBinary(char operation, double left, double right) {
     switch (operation) {
     case '+':
@@ -26,6 +27,11 @@ double evaluateBinary(char operation, double left, double right) {
     }
 }
 
+// Evaluates a post-order expression tree in a single forward pass.
+//
+// Because children precede their parents, each node's operands have already
+// been evaluated by the time the node is visited. Results are stored in a
+// vector indexed by NodeIndex. The last node's value is the final result.
 double evaluate(const ExpressionTree& nodes) {
     std::vector<double> results;
     results.reserve(nodes.size());
@@ -49,6 +55,7 @@ double evaluate(const ExpressionTree& nodes) {
 
 }  // namespace
 
+// Entry point: parse the expression, evaluate the tree, return the result.
 double calculate(std::string_view expression) {
     return evaluate(parseExpression(expression));
 }

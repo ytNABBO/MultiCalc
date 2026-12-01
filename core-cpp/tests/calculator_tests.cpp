@@ -56,6 +56,7 @@ bool checkError(const ErrorCase& test) {
 }  // namespace
 
 int main() {
+    // Deep-but-valid nesting (128 levels) and one level beyond the limit.
     const std::string deepestExpression = std::string(128, '(') + "1" + std::string(128, ')');
     const std::string tooDeepExpression = "(" + deepestExpression + ")";
 

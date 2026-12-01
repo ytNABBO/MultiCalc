@@ -4,6 +4,10 @@ import java.awt.GraphicsEnvironment;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
+// Launches the Swing calculator desktop client.
+//
+// Parses optional [host] [port] arguments (default 127.0.0.1:5050), then
+// opens a window that sends CALC requests to the Java TCP server over TCP.
 public final class CalculatorApp {
     private static final String DEFAULT_HOST = "127.0.0.1";
     private static final int DEFAULT_PORT = 5050;

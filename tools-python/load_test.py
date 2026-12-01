@@ -1,3 +1,9 @@
+"""Measure the calculator server under concurrent TCP requests.
+
+Spawns several clients that each send a fixed number of expressions over one
+connection, then reports throughput and latency statistics.
+"""
+
 import argparse
 import math
 import random
@@ -22,6 +28,7 @@ from tcp_client import (
 
 @dataclass
 class ClientReport:
+    """Per-client results: attempt count, latencies, and error/issue messages."""
     attempted: int = 0
     latencies_ms: list[float] = field(default_factory=list)
     issues: Counter[str] = field(default_factory=Counter)
@@ -29,6 +36,7 @@ class ClientReport:
 
 
 def random_calculation(generator):
+    """Generate one deterministic (expression, expected_result) pair."""
     left, middle, right = (generator.randint(1, 100) for _ in range(3))
     return generator.choice((
         (f"{left}+{middle}*{right}", left + middle * right),
@@ -40,6 +48,7 @@ def random_calculation(generator):
 
 
 def run_client(options, client_number, start, cancelled):
+    """Run one client session: connect, then send requests_per_client calculations."""
     report = ClientReport()
     generator = random.Random(options.seed + client_number)
     start.wait()
@@ -72,6 +81,7 @@ def run_client(options, client_number, start, cancelled):
 
 
 def run_load(options):
+    """Run all clients concurrently and return (reports, elapsed_seconds)."""
     start = threading.Event()
     cancelled = threading.Event()
     with ThreadPoolExecutor(max_workers=options.clients) as executor:
@@ -91,6 +101,7 @@ def run_load(options):
 
 
 def print_summary(options, reports, elapsed):
+    """Print the aggregate load-test report and return an exit status."""
     latencies = sorted(latency for report in reports for latency in report.latencies_ms)
     succeeded = len(latencies)
     attempted = sum(report.attempted for report in reports)
@@ -117,6 +128,7 @@ def print_summary(options, reports, elapsed):
 
 
 def positive_int(value):
+    """argparse type checker: a positive integer."""
     number = int(value)
     if number < 1:
         raise argparse.ArgumentTypeError("must be a positive integer")

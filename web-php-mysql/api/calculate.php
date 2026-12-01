@@ -1,5 +1,27 @@
 <?php
 
+/**
+ * MultiCalc calculation API endpoint (POST /api/calculate.php).
+ *
+ * Accepts a JSON body {"expression": "..."}, forwards it to the Java TCP
+ * server, and returns {"result": "..."} or an HTTP error.
+ *
+ * Entry-point limits:
+ *   - 32,768 bytes per JSON body
+ *   - 4,091 bytes per expression (enforced by the TCP client/server)
+ *
+ * HTTP status codes:
+ *   200  OK
+ *   400  Invalid input (bad JSON, missing expression)
+ *   405  Method not allowed
+ *   413  Request body or expression too large
+ *   415  Unsupported media type
+ *   422  Calculation error from the server
+ *   429  Rate limited (Retry-After: 1)
+ *   502  Upstream (Java server) unavailable
+ *   504  Upstream timeout
+ */
+
 declare(strict_types=1);
 
 use MultiCalc\CalculationException;

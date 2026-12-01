@@ -9,6 +9,9 @@ using System.Threading.Tasks;
 
 namespace MultiCalc.Client;
 
+// Async TCP client for the C# WPF desktop app. Opens one connection per
+// calculation, sends ``CALC <expression>\n`` over the network stream, and
+// parses the ``OK`` / ``ERR`` reply. Validates the result is finite.
 internal sealed class TcpCalculatorClient(string host, int port)
 {
     private const string RequestPrefix = "CALC ";

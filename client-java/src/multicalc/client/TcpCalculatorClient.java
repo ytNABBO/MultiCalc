@@ -14,6 +14,9 @@ import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 
+// Blocking TCP client for the Swing desktop app. Opens one connection per
+// calculation, sends ``CALC <expression>\n``, and parses the ``OK`` / ``ERR``
+// reply. Validates the result is a finite decimal number.
 final class TcpCalculatorClient {
     private static final String REQUEST_PREFIX = "CALC ";
     private static final int MAX_REQUEST_BYTES = 4096;
