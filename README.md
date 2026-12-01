@@ -4,6 +4,17 @@ I want to build a calculator that I can use from a desktop app, a terminal, or a
 
 I'm using this project to bring together the languages and tools I study at school. I want to see how a parser, a network service, a database, and different user interfaces can work together in one application.
 
+## Download
+
+The easiest way to get MultiCalc is from the [GitHub Releases page](https://github.com/ytNABBO/MultiCalc/releases).
+
+1. Go to the [Releases page](https://github.com/ytNABBO/MultiCalc/releases).
+2. Pick the latest release (`v1.0.0` is the current stable version).
+3. Download the file for your platform (or the source code `.zip` / `.tar.gz`).
+4. Extract it and follow the setup instructions in the release notes.
+
+If you want to build from source yourself, see the **Quick start** section below.
+
 ## What it does
 
 MultiCalc runs the same C++ calculator from the terminal, Java Swing, C# WPF, and the browser. A Java TCP server serves the clients and can save results to MySQL for the PHP history dashboard.
