@@ -1,5 +1,7 @@
 # MultiCalc
 
+[![Download MultiCalc v1.0.0](https://img.shields.io/badge/Download-v1.0.0-green?style=for-the-badge)](https://github.com/ytNABBO/MultiCalc/releases/latest)
+
 I want to build a calculator that I can use from a desktop app, a terminal, or a browser. All three should use the same calculation engine, so an expression like `2 + 3 * (4 - 1)` gives me `11` wherever I enter it.
 
 I'm using this project to bring together the languages and tools I study at school. I want to see how a parser, a network service, a database, and different user interfaces can work together in one application.
